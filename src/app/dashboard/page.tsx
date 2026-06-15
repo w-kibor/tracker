@@ -1,19 +1,18 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Target, Compass, Calendar, Users, ArrowRight, LayoutGrid, CheckCircle2, AlertCircle, Database, Plus } from 'lucide-react';
+import { Target, Compass, Calendar, Users, ArrowRight, LayoutGrid, CheckCircle2, AlertCircle, Database, Plus, Settings } from 'lucide-react';
 import Sidebar, { ActiveTab } from '@/components/Sidebar';
 import JobTracker from '@/components/JobTracker';
 import RoadmapTracker from '@/components/RoadmapTracker';
 import HackathonTracker from '@/components/HackathonTracker';
 import EventTracker from '@/components/EventTracker';
-import SupabaseConfigModal from '@/components/SupabaseConfigModal';
+import SettingsPanel from '@/components/SettingsPanel';
 import { db, JobApplication, RoadmapItem, HackathonItem, TechEventItem } from '@/utils/db';
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isSupabaseActive, setIsSupabaseActive] = useState(false);
   const [renderKey, setRenderKey] = useState(0);
 
   // States for condensed overview previews
@@ -23,13 +22,12 @@ export default function DashboardPage() {
   const [events, setEvents] = useState<TechEventItem[]>([]);
   const [loadingPreviews, setLoadingPreviews] = useState(true);
 
-  const handleConfigChanged = () => {
-    setIsSupabaseActive(db.isSupabaseActive());
-    setRenderKey(prev => prev + 1);
-  };
-
   useEffect(() => {
-    setIsSupabaseActive(db.isSupabaseActive());
+    const handleSync = () => {
+      setRenderKey(prev => prev + 1);
+    };
+    window.addEventListener('prioritize_settings_updated', handleSync);
+    return () => window.removeEventListener('prioritize_settings_updated', handleSync);
   }, []);
 
   useEffect(() => {
@@ -68,7 +66,6 @@ export default function DashboardPage() {
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        isSupabaseActive={isSupabaseActive}
         isOpen={isSidebarOpen}
         setIsOpen={setIsSidebarOpen}
       />
@@ -85,7 +82,7 @@ export default function DashboardPage() {
               {activeTab === 'roadmap' && 'Roadmap & Build Metrics'}
               {activeTab === 'hackathons' && 'Hackathons Registry'}
               {activeTab === 'events' && 'Meetups Scheduler'}
-              {activeTab === 'settings' && 'Database Sync Configuration'}
+              {activeTab === 'settings' && 'Workspace Settings & Reminders'}
             </h1>
           </div>
 
@@ -111,15 +108,13 @@ export default function DashboardPage() {
                     An intentional, distraction-free cockpit to coordinate your software engineering upskilling tracks and career placement milestones.
                   </p>
                 </div>
-                {!isSupabaseActive && (
-                  <button
-                    onClick={() => setActiveTab('settings')}
-                    className="z-10 px-4 py-2.5 rounded-xl text-xs font-semibold border border-brand-terracotta bg-brand-cream hover:bg-brand-terracotta hover:text-brand-cream text-brand-terracotta transition-all flex items-center space-x-1.5 self-start sm:self-center"
-                  >
-                    <Database size={13} />
-                    <span>Sync with Supabase</span>
-                  </button>
-                )}
+                <button
+                  onClick={() => setActiveTab('settings')}
+                  className="z-10 px-4 py-2.5 rounded-xl text-xs font-semibold border border-brand-linen bg-white hover:bg-brand-cream text-neutral-700 hover:text-brand-terracotta transition-all flex items-center space-x-1.5 self-start sm:self-center shadow-sm"
+                >
+                  <Settings size={13} />
+                  <span>Configure Settings</span>
+                </button>
               </div>
 
               {/* Condensed 2x2 Grid */}
@@ -326,7 +321,7 @@ export default function DashboardPage() {
           {activeTab === 'roadmap' && <RoadmapTracker />}
           {activeTab === 'hackathons' && <HackathonTracker />}
           {activeTab === 'events' && <EventTracker />}
-          {activeTab === 'settings' && <SupabaseConfigModal onConfigChanged={handleConfigChanged} />}
+          {activeTab === 'settings' && <SettingsPanel />}
 
         </div>
       </main>

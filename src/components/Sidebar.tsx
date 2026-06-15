@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { LayoutGrid, Target, Compass, Calendar, Users, Settings, Database, Menu, X, ArrowLeft } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { LayoutGrid, Target, Compass, Calendar, Users, Settings, Menu, X, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 export type ActiveTab = 'overview' | 'jobs' | 'roadmap' | 'hackathons' | 'events' | 'settings';
@@ -9,7 +9,6 @@ export type ActiveTab = 'overview' | 'jobs' | 'roadmap' | 'hackathons' | 'events
 interface SidebarProps {
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
-  isSupabaseActive: boolean;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 }
@@ -17,7 +16,6 @@ interface SidebarProps {
 export default function Sidebar({
   activeTab,
   setActiveTab,
-  isSupabaseActive,
   isOpen,
   setIsOpen,
 }: SidebarProps) {
@@ -27,8 +25,29 @@ export default function Sidebar({
     { id: 'roadmap', name: 'Upskilling Roadmap', icon: Compass },
     { id: 'hackathons', name: 'Monthly Hackathons', icon: Calendar },
     { id: 'events', name: 'Tech Events', icon: Users },
-    { id: 'settings', name: 'Database Settings', icon: Settings },
+    { id: 'settings', name: 'Settings', icon: Settings },
   ] as const;
+
+  const [profileName, setProfileName] = useState('Guest Workspace');
+  const [profileMantra, setProfileMantra] = useState('Focus on what matters');
+
+  useEffect(() => {
+    const loadProfile = () => {
+      const stored = localStorage.getItem('prioritize_settings');
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          if (parsed.name) setProfileName(parsed.name);
+          if (parsed.mantra) setProfileMantra(parsed.mantra);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    };
+    loadProfile();
+    window.addEventListener('prioritize_settings_updated', loadProfile);
+    return () => window.removeEventListener('prioritize_settings_updated', loadProfile);
+  }, []);
 
   return (
     <>
@@ -91,34 +110,19 @@ export default function Sidebar({
           })}
         </nav>
 
-        {/* Database Connection Status at bottom */}
+        {/* User Workspace Profile indicator at bottom */}
         <div className="pt-4 border-t border-brand-linen/40">
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left transition-all duration-300 ${
-              isSupabaseActive
-                ? 'bg-emerald-50/50 border-emerald-200/80 hover:bg-emerald-50'
-                : 'bg-amber-50/50 border-amber-200/80 hover:bg-amber-50'
-            }`}
-          >
-            <div className="flex items-center space-x-2.5">
-              <Database size={16} className={isSupabaseActive ? 'text-emerald-600' : 'text-amber-600'} />
-              <div className="flex flex-col">
-                <span className="text-xs font-semibold text-neutral-800">Connection Mode</span>
-                <span className="text-[10px] text-neutral-500 font-light font-mono">
-                  {isSupabaseActive ? 'Supabase active' : 'Local Storage mode'}
-                </span>
-              </div>
+          <div className="flex items-center space-x-3 p-3 rounded-xl bg-brand-beige/30 border border-brand-linen/40">
+            <div className="w-9 h-9 rounded-full bg-brand-terracotta flex items-center justify-center text-brand-cream font-bold text-xs uppercase flex-shrink-0">
+              {profileName.charAt(0) || 'G'}
             </div>
-            <span className="relative flex h-2 w-2">
-              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                isSupabaseActive ? 'bg-emerald-400' : 'bg-amber-400'
-              }`}></span>
-              <span className={`relative inline-flex rounded-full h-2 w-2 ${
-                isSupabaseActive ? 'bg-emerald-500' : 'bg-amber-500'
-              }`}></span>
-            </span>
-          </button>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-semibold text-neutral-800 truncate">{profileName}</span>
+              <span className="text-[10px] text-neutral-500 font-light truncate">
+                {profileMantra}
+              </span>
+            </div>
+          </div>
         </div>
       </aside>
     </>
