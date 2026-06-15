@@ -8,6 +8,20 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        brand: {
+          cream: '#FDFBF7',
+          beige: '#EFECE6',
+          linen: '#DCD7CE',
+          terracotta: '#C87D65',
+          'terracotta-dark': '#B85C38',
+          earth: '#8C624E',
+        },
+      },
+      fontFamily: {
+        sans: ["var(--font-outfit)", "sans-serif"],
+        serif: ["var(--font-playfair)", "serif"],
+      },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":
