@@ -25,7 +25,19 @@ export default function DashboardPage() {
   useEffect(() => {
     const handleSync = () => {
       setRenderKey(prev => prev + 1);
+      try {
+        const stored = localStorage.getItem('prioritize_settings');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed.theme) {
+            document.documentElement.setAttribute('data-theme', parsed.theme);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to sync theme:', e);
+      }
     };
+    handleSync();
     window.addEventListener('prioritize_settings_updated', handleSync);
     return () => window.removeEventListener('prioritize_settings_updated', handleSync);
   }, []);
