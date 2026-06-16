@@ -27,6 +27,25 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${outfit.variable} ${playfair.variable} scroll-smooth`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var stored = localStorage.getItem('prioritize_settings');
+                  if (stored) {
+                    var settings = JSON.parse(stored);
+                    if (settings.theme) {
+                      document.documentElement.setAttribute('data-theme', settings.theme);
+                    }
+                  }
+                } catch (e) {}
+              })();
+            `
+          }}
+        />
+      </head>
       <body className="font-sans bg-brand-cream text-neutral-800 antialiased selection:bg-brand-terracotta/20 selection:text-brand-earth min-h-screen flex flex-col">
         {children}
       </body>
