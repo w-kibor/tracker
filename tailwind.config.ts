@@ -10,12 +10,12 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          cream: '#FDFBF7',
-          beige: '#EFECE6',
-          linen: '#DCD7CE',
-          terracotta: '#C87D65',
-          'terracotta-dark': '#B85C38',
-          earth: '#8C624E',
+          cream: 'rgb(var(--cream) / <alpha-value>)',
+          beige: 'rgb(var(--beige) / <alpha-value>)',
+          linen: 'rgb(var(--linen) / <alpha-value>)',
+          terracotta: 'rgb(var(--terracotta) / <alpha-value>)',
+          'terracotta-dark': 'rgb(var(--terracotta-dark) / <alpha-value>)',
+          earth: 'rgb(var(--earth) / <alpha-value>)',
         },
       },
       fontFamily: {
